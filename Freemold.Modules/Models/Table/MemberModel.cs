@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -37,6 +38,7 @@ namespace Freemold.Modules.Models
         public string memberemail { get; set; } = "";
         public string membermobile { get; set; } = "";
         public string membergubun { get; set; } = "";
+        public string memberpwd { get; set; } = "";
     }
 
 
@@ -44,6 +46,17 @@ namespace Freemold.Modules.Models
     {
         public int uid { get; set; }
         public string companyname { get; set; } = "";
+    }
+
+    public class AdminLoginRequestModel
+    {
+        public string memberid { get; set; } = null!;
+        public string memberpwd { get; set; } = null!;
+        public string domain { get; set; } = null!;  
+        public string useragent { get; set; } = "";
+        public string referer { get; set; } = "";  
+        public string loginstatus { get; set; } = null!;
+        public string regip { get; set; } = null!; //로그인 아이피
     }
 
 }

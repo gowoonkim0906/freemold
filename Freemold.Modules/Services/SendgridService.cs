@@ -73,7 +73,7 @@ namespace Freemold.Modules.Services
 
             return result;
         }
-        public async Task<string> PasswordSearchEmail(TbFindidpwLog log, string toEmail, string subject, string plainTextContent = "", string htmlContent = "")
+        public async Task<string> PasswordSearchEmail(TB_FINDIDPW_LOG log, string toEmail, string subject, string plainTextContent = "", string htmlContent = "")
         {
 
             int memberuid = 0;
@@ -82,8 +82,8 @@ namespace Freemold.Modules.Services
             var loginquery = _memberRepository.MemberInfo()
                         .Where(
                                 m => m.membergubun == "4" && 
-                                m.membername == log.MName && 
-                                m.memberid == log.MId && 
+                                m.membername == log.mName && 
+                                m.memberid == log.mID && 
                                 m.memberemail == log.AddInfo
                               ).FirstOrDefault();
 
@@ -121,7 +121,7 @@ namespace Freemold.Modules.Services
                 }
 
 
-                var result = await SendEmailAsync(toEmail, subject, log.RegIp, plainTextContent, htmlContent);
+                var result = await SendEmailAsync(toEmail, subject, log.RegIP, plainTextContent, htmlContent);
 
                 return result;
             }

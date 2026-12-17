@@ -537,73 +537,39 @@ public partial class FreemoldContext : DbContext
             entity.Property(e => e.ZIPCODE).HasMaxLength(7);
         });
 
-        modelBuilder.Entity<BakMemberLogin>(entity =>
+        modelBuilder.Entity<BAK_member_login>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("BAK_member_login");
+            entity.HasNoKey();
 
-            entity.Property(e => e.AdminYn)
-                .HasMaxLength(1)
-                .HasColumnName("ADMIN_YN");
-            entity.Property(e => e.Bidx)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("BIdx");
-            entity.Property(e => e.BregDate)
+            entity.Property(e => e.ADMIN_YN).HasMaxLength(1);
+            entity.Property(e => e.BIdx).ValueGeneratedOnAdd();
+            entity.Property(e => e.BRegDate)
                 .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime")
-                .HasColumnName("BRegDate");
-            entity.Property(e => e.BregId)
-                .HasMaxLength(50)
-                .HasColumnName("BRegID");
-            entity.Property(e => e.BregIp)
+                .HasColumnType("datetime");
+            entity.Property(e => e.BRegID).HasMaxLength(50);
+            entity.Property(e => e.BRegIP)
                 .HasMaxLength(23)
-                .IsUnicode(false)
-                .HasColumnName("BRegIP");
-            entity.Property(e => e.BregType)
-                .HasMaxLength(50)
-                .HasColumnName("BRegType");
+                .IsUnicode(false);
+            entity.Property(e => e.BRegType).HasMaxLength(50);
             entity.Property(e => e.ChkPassword)
                 .HasMaxLength(1)
                 .IsUnicode(false)
                 .IsFixedLength();
             entity.Property(e => e.ChkPasswordDate).HasColumnType("datetime");
-            entity.Property(e => e.HomeApproval)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_APPROVAL");
-            entity.Property(e => e.HomeColor)
-                .HasMaxLength(5)
-                .HasColumnName("HOME_COLOR");
-            entity.Property(e => e.HomeLayout)
-                .HasMaxLength(6)
-                .HasColumnName("HOME_LAYOUT");
-            entity.Property(e => e.HomeLevel)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_LEVEL");
-            entity.Property(e => e.HomeType)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_TYPE");
-            entity.Property(e => e.HomeUrl)
-                .HasMaxLength(20)
-                .HasColumnName("HOME_URL");
+            entity.Property(e => e.HOME_APPROVAL).HasMaxLength(1);
+            entity.Property(e => e.HOME_COLOR).HasMaxLength(5);
+            entity.Property(e => e.HOME_LAYOUT).HasMaxLength(6);
+            entity.Property(e => e.HOME_LEVEL).HasMaxLength(1);
+            entity.Property(e => e.HOME_TYPE).HasMaxLength(1);
+            entity.Property(e => e.HOME_URL).HasMaxLength(20);
             entity.Property(e => e.LastDate).HasColumnType("datetime");
-            entity.Property(e => e.MemberApproval)
-                .HasMaxLength(1)
-                .HasColumnName("MEMBER_APPROVAL");
-            entity.Property(e => e.MemberGubun)
-                .HasMaxLength(1)
-                .HasColumnName("MEMBER_GUBUN");
-            entity.Property(e => e.MemberId)
-                .HasMaxLength(50)
-                .HasColumnName("MEMBER_ID");
-            entity.Property(e => e.MemberPw)
-                .HasMaxLength(200)
-                .HasColumnName("MEMBER_PW");
-            entity.Property(e => e.MemberUid).HasColumnName("MEMBER_UID");
+            entity.Property(e => e.MEMBER_APPROVAL).HasMaxLength(1);
+            entity.Property(e => e.MEMBER_GUBUN).HasMaxLength(1);
+            entity.Property(e => e.MEMBER_ID).HasMaxLength(50);
+            entity.Property(e => e.MEMBER_PW).HasMaxLength(200);
             entity.Property(e => e.TmpData)
                 .HasMaxLength(100)
                 .IsUnicode(false);
-            entity.Property(e => e.Uid).HasColumnName("UID");
         });
 
         modelBuilder.Entity<BakNaverimgUpload>(entity =>
@@ -1303,64 +1269,38 @@ public partial class FreemoldContext : DbContext
             entity.Property(e => e.ZIPCODE).HasMaxLength(7);
         });
 
-        modelBuilder.Entity<MemberLogin>(entity =>
+        modelBuilder.Entity<member_login>(entity =>
         {
-            entity.ToTable("member_login");
+            entity.HasKey(e => e.UID).HasFillFactor(90);
 
-            entity.HasKey(e => e.Uid).HasFillFactor(90);
+            entity.HasIndex(e => e.MEMBER_GUBUN, "IX_member_login_MEMBER_GUBUN").HasFillFactor(90);
 
-            entity.HasIndex(e => e.MemberGubun, "IX_member_login_MEMBER_GUBUN").HasFillFactor(90);
+            entity.HasIndex(e => e.MEMBER_ID, "IX_member_login_MEMBER_ID").HasFillFactor(90);
 
-            entity.HasIndex(e => e.MemberId, "IX_member_login_MEMBER_ID").HasFillFactor(90);
-
-            entity.HasIndex(e => e.MemberUid, "IX_member_login_MEMBER_UID").HasFillFactor(90);
+            entity.HasIndex(e => e.MEMBER_UID, "IX_member_login_MEMBER_UID").HasFillFactor(90);
 
             entity.HasIndex(e => e.TmpData, "IX_member_login_TmpData").HasFillFactor(90);
 
-            entity.HasIndex(e => e.Uid, "IX_member_login_UID").HasFillFactor(90);
+            entity.HasIndex(e => e.UID, "IX_member_login_UID").HasFillFactor(90);
 
-            entity.Property(e => e.Uid).HasColumnName("UID");
-            entity.Property(e => e.AdminYn)
-                .HasMaxLength(1)
-                .HasColumnName("ADMIN_YN");
+            entity.Property(e => e.ADMIN_YN).HasMaxLength(1);
             entity.Property(e => e.ChkPassword)
                 .HasMaxLength(1)
                 .IsUnicode(false)
                 .HasDefaultValue("N")
                 .IsFixedLength();
             entity.Property(e => e.ChkPasswordDate).HasColumnType("datetime");
-            entity.Property(e => e.HomeApproval)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_APPROVAL");
-            entity.Property(e => e.HomeColor)
-                .HasMaxLength(5)
-                .HasColumnName("HOME_COLOR");
-            entity.Property(e => e.HomeLayout)
-                .HasMaxLength(6)
-                .HasColumnName("HOME_LAYOUT");
-            entity.Property(e => e.HomeLevel)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_LEVEL");
-            entity.Property(e => e.HomeType)
-                .HasMaxLength(1)
-                .HasColumnName("HOME_TYPE");
-            entity.Property(e => e.HomeUrl)
-                .HasMaxLength(20)
-                .HasColumnName("HOME_URL");
+            entity.Property(e => e.HOME_APPROVAL).HasMaxLength(1);
+            entity.Property(e => e.HOME_COLOR).HasMaxLength(5);
+            entity.Property(e => e.HOME_LAYOUT).HasMaxLength(6);
+            entity.Property(e => e.HOME_LEVEL).HasMaxLength(1);
+            entity.Property(e => e.HOME_TYPE).HasMaxLength(1);
+            entity.Property(e => e.HOME_URL).HasMaxLength(20);
             entity.Property(e => e.LastDate).HasColumnType("datetime");
-            entity.Property(e => e.MemberApproval)
-                .HasMaxLength(1)
-                .HasColumnName("MEMBER_APPROVAL");
-            entity.Property(e => e.MemberGubun)
-                .HasMaxLength(1)
-                .HasColumnName("MEMBER_GUBUN");
-            entity.Property(e => e.MemberId)
-                .HasMaxLength(50)
-                .HasColumnName("MEMBER_ID");
-            entity.Property(e => e.MemberPw)
-                .HasMaxLength(200)
-                .HasColumnName("MEMBER_PW");
-            entity.Property(e => e.MemberUid).HasColumnName("MEMBER_UID");
+            entity.Property(e => e.MEMBER_APPROVAL).HasMaxLength(1);
+            entity.Property(e => e.MEMBER_GUBUN).HasMaxLength(1);
+            entity.Property(e => e.MEMBER_ID).HasMaxLength(50);
+            entity.Property(e => e.MEMBER_PW).HasMaxLength(200);
             entity.Property(e => e.TmpData)
                 .HasMaxLength(100)
                 .IsUnicode(false);
@@ -1724,29 +1664,25 @@ public partial class FreemoldContext : DbContext
                 .IsFixedLength();
         });
 
-        modelBuilder.Entity<TbAdminLog>(entity =>
+        modelBuilder.Entity<TB_ADMIN_LOG>(entity =>
         {
             entity.HasKey(e => e.Idx).HasFillFactor(90);
-
-            entity.ToTable("TB_ADMIN_LOG");
 
             entity.Property(e => e.Domain).HasMaxLength(50);
             entity.Property(e => e.LoginStatus)
                 .HasMaxLength(1)
                 .IsUnicode(false)
                 .IsFixedLength();
-            entity.Property(e => e.MemberId)
+            entity.Property(e => e.MemberID)
                 .HasMaxLength(50)
-                .IsUnicode(false)
-                .HasColumnName("MemberID");
+                .IsUnicode(false);
             entity.Property(e => e.Referer).IsUnicode(false);
             entity.Property(e => e.RegDate)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
-            entity.Property(e => e.RegIp)
+            entity.Property(e => e.RegIP)
                 .HasMaxLength(23)
-                .IsUnicode(false)
-                .HasColumnName("RegIP");
+                .IsUnicode(false);
             entity.Property(e => e.UserAgent).IsUnicode(false);
         });
 
@@ -2351,11 +2287,9 @@ public partial class FreemoldContext : DbContext
                 .HasColumnName("RegIP");
         });
 
-        modelBuilder.Entity<TbFindidpwLog>(entity =>
+        modelBuilder.Entity<TB_FINDIDPW_LOG>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToTable("TB_FINDIDPW_LOG");
+            entity.HasNoKey();
 
             entity.Property(e => e.AddInfo)
                 .HasMaxLength(100)
@@ -2365,19 +2299,14 @@ public partial class FreemoldContext : DbContext
                 .IsUnicode(false)
                 .IsFixedLength();
             entity.Property(e => e.Idx).ValueGeneratedOnAdd();
-            entity.Property(e => e.MId)
-                .HasMaxLength(50)
-                .HasColumnName("mID");
-            entity.Property(e => e.MName)
-                .HasMaxLength(50)
-                .HasColumnName("mName");
             entity.Property(e => e.RegDate)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
-            entity.Property(e => e.RegIp)
+            entity.Property(e => e.RegIP)
                 .HasMaxLength(23)
-                .IsUnicode(false)
-                .HasColumnName("RegIP");
+                .IsUnicode(false);
+            entity.Property(e => e.mID).HasMaxLength(50);
+            entity.Property(e => e.mName).HasMaxLength(50);
         });
 
         modelBuilder.Entity<TbHelp>(entity =>

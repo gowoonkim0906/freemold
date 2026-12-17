@@ -10,5 +10,7 @@ namespace Freemold.Modules.Services
     public interface IMemberService
     {
         Task<PagedResult<CompanyMemberModel>> CompanyList(string companyname);
+
+        Task<string> SetAdminLogin(AdminLoginRequestModel item, CancellationToken ct = default);
     }
 }

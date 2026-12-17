@@ -2,7 +2,7 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
-    var isBanner = string.Equals(currentController,"Banner",StringComparison.OrdinalIgnoreCase);
+    var isBanner = string.Equals(currentController, "Banner", StringComparison.OrdinalIgnoreCase);
 }
 
 <aside id="adminSidebar"
@@ -10,7 +10,7 @@
        style="background-color: #0F172A;"
        data-bs-theme="dark">
 
-    <div class="container-fluid">
+    <div class="container-fluid h-100 flex-lg-column align-items-lg-stretch">
 
         <!-- ==========================================
              모바일용 삼선
@@ -41,7 +41,7 @@
                     <!--
                         이 아이콘은 항상 보임
                     -->
-                    
+
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 512 512">
                         <rect fill="#E05D38" x="0" y="0" width="512" height="512" rx="96" ry="96" />
                         <path fill="#FFFFFF" d="M 338 107.5 H 282 C 255 107.5 245 118 245 142 V 191 H 338 V 253 H 245 V 458 H 176 V 253 H 128 V 191 H 176 V 142 C 176 80 216 54 282 54 H 338 V 107.5 Z" />
@@ -91,7 +91,7 @@
         <!-- ==========================================
              왼쪽 메뉴
              ========================================== -->
-        <div class="navbar-collapse collapse"
+        <div class="navbar-collapse collapse flex-lg-column align-items-lg-stretch"
              id="sidebar-menu">
 
             <ul class="navbar-nav pt-lg-3">
@@ -375,7 +375,56 @@
                 </li>
 
 
+            </ul>
 
+
+            <!-- ======================================
+                 하단 고정 메뉴 (로그아웃)
+                 ====================================== -->
+            <ul class="navbar-nav flex-grow-0 mt-2 mt-lg-auto pt-2 pt-lg-3 pb-lg-3 border-top border-secondary border-opacity-25">
+
+                <!-- ======================================
+                     로그아웃
+                     ====================================== -->
+                <li class="nav-item">
+
+                    <form method="post" action="/Home/AdminLogout" onsubmit="return confirm('로그아웃 하시겠습니까?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="nav-link w-100 border-0 bg-transparent text-start">
+
+                            <span class="nav-link-icon d-md-none d-lg-inline-block">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="24"
+                                     height="24"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     class="icon">
+
+                                    <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"></path>
+                                    <path d="M9 12h12l-3 -3"></path>
+                                    <path d="M18 15l3 -3"></path>
+
+                                </svg>
+
+                            </span>
+
+                            <span class="nav-link-title">
+                                로그아웃
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </li>
 
             </ul>
 

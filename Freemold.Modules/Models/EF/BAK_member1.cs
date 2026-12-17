@@ -273,6 +273,32 @@ public partial class BAK_member1
 
     public string? INVOICE { get; set; }
 
+    public string? CO_URL1 { get; set; }
+
+    public string? CO_URL2 { get; set; }
+
+    public string? CO_URL3 { get; set; }
+
+    public string? CO_URL4 { get; set; }
+
+    public short? CO_URL1_WIDTH { get; set; }
+
+    public short? CO_URL2_WIDTH { get; set; }
+
+    public short? CO_URL3_WIDTH { get; set; }
+
+    public short? CO_URL4_WIDTH { get; set; }
+
+    public short? CO_URL1_HEIGHT { get; set; }
+
+    public short? CO_URL2_HEIGHT { get; set; }
+
+    public short? CO_URL3_HEIGHT { get; set; }
+
+    public short? CO_URL4_HEIGHT { get; set; }
+
+    public string? CO_KOR_LANGUAGE { get; set; }
+
     public string BRegType { get; set; } = null!;
 
     public string BRegID { get; set; } = null!;

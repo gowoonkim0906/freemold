@@ -2,6 +2,7 @@
 using Freemold.Modules.Models;
 using Freemold.Modules.Repositories;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace Freemold.Modules.Services
 {
@@ -31,6 +32,49 @@ namespace Freemold.Modules.Services
                 items = items,
                 totalcount = totalCount
             };
+
+        }
+
+        //관리자 로그인
+        public async Task<string> SetAdminLogin(AdminLoginRequestModel item, CancellationToken ct = default)
+        {
+           
+            try
+            {
+                string loginchk = "1";
+                var adminlogin =  _memberRepository.MemberAdminLogin(item.memberid).AsNoTracking();
+
+                if (await adminlogin.CountAsync() != 1)
+                {
+
+                    loginchk = "3";
+                }
+                else {
+
+                    var admininfo = adminlogin.FirstOrDefault() ?? new MemberInfo();
+
+                    if (admininfo.memberpwd != item.memberpwd)
+                    {
+                        loginchk = "2";
+                    }
+                }
+
+
+                item.loginstatus = loginchk;
+
+                if (await _memberRepository.AdminLogInsert(item) == "success") {
+                    return loginchk;
+                }
+                else {
+                    return "fail";
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                return "fail";
+            }
 
         }
     }

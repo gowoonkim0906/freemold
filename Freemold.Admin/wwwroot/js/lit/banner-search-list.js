@@ -3,7 +3,7 @@
 class BannerSearchList extends LitElement {
 
     static properties = {
-        searchtype: { state: true },
+        searchtype: { type: String },  
         companyname: { state: true },
         searchfree: { state: true },
         items: { state: true },
@@ -60,6 +60,9 @@ class BannerSearchList extends LitElement {
                 companyname: this.companyname,
                 searchfree: this.searchfree
             });
+
+
+            //console.log(params);
 
             const response = await fetch("/Banner/AjaxGetSearchBanner",
                 {
@@ -134,7 +137,7 @@ class BannerSearchList extends LitElement {
         }
 
         return this.items.map((item, index) => html`
-            <tr>
+            <tr style="cursor:pointer;" onclick="bannersetmodal(${item.bidx},'${item.sortcode}',${item.idx})">
                 <td class="text-center">${this.totalCount - ((this.page - 1) * this.pagesize) - index}</td>
                 <td class="text-center">${item.bannername}</td>
                 <td class="text-center">${item.bannerprice <= 0 ? "무료" : "유료"}</td>
@@ -150,7 +153,7 @@ class BannerSearchList extends LitElement {
                 </td>
                 <td>${item.bannersubject ?? ""}</td>
                 <td class="text-center">${this.renderBannerStatus(item.remaindays, item.sdate, item.bannerwaiting, item.isuse)}</td>
-                <td class="text-end">${item.bannerprice ?? ""}</td>
+                <td class="text-end">${item.bannerprice != null ? Number(item.bannerprice).toLocaleString("ko-KR") : ""}</td>
             </tr>
         `);
     }
@@ -232,7 +235,7 @@ class BannerSearchList extends LitElement {
 
     render() {
         return html`
-            <table class="table table-vcenter mb-0">
+            <table class="table table-vcenter table-hover mb-0">
                 <thead>
                     <tr class="text-center">
                         <th style="width:5%;">No.</th>

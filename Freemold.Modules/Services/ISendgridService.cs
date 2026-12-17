@@ -10,6 +10,6 @@ namespace Freemold.Modules.Services
     {
         Task<string> SendEmailAsync(string toEmail, string subject, string regIp, string plainTextContent = "", string htmlContent = "");
         Task<string>  JoinEmail(string toEmail, string subject, string regIp, string plainTextContent = "", string htmlContent = "", string authkey = "");
-        Task<string> PasswordSearchEmail(TbFindidpwLog tbfindidpwlog, string toEmail, string subject, string plainTextContent = "", string htmlContent = "");
+        Task<string> PasswordSearchEmail(TB_FINDIDPW_LOG tbfindidpwlog, string toEmail, string subject, string plainTextContent = "", string htmlContent = "");
     }
 }

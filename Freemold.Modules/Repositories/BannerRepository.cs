@@ -232,28 +232,60 @@ namespace Freemold.Modules.Repositories
         {
             try
             {
+                var today = DateTime.Today;
+                var deadline = today.AddDays(30);
+
                 var query = from p in _appdbcontext.VW_NCATEGORY_LIST
                             join c in _appdbcontext.TB_BANNER_TYPE_CAT on p.Code equals c.Code into pc
                             from c in pc.DefaultIfEmpty()
+                            join t in _appdbcontext.TB_BANNER.Where(x => x.Deleted == "N" && x.bType == "C")   // ← 카테고리 배너 구분값으로 맞춰주세요
+                                   on c.Code equals t.bCode into tg
+                            from d in tg.DefaultIfEmpty()
                             where p.Depth == 2
+                            group d by new
+                            {
+                                p.CatName,
+                                p.Code,
+                                p.AOrd,
+                                p.ACode,
+                                p.BOrd,
+                                p.BCode,
+                                p.COrd,
+                                p.CCode,
+                                BannerIdx = c != null ? c.Idx : 0,
+                                BannerCnt = c != null ? c.BannerCnt : 0,
+                                BannerSizeX = c != null ? (c.BannerSizeX ?? 0) : 0,
+                                BannerSizeY = c != null ? (c.BannerSizeY ?? 0) : 0,
+                                BannerPrice = c != null ? c.BannerPrice : 0,
+                                BannerMode = c != null ? c.BannerMode : null,
+                                BannerMonths = c != null ? (c.BannerMonths ?? 0) : 0,
+                                Memo = c != null ? c.Memo : null
+                            } into g
                             select new BannerSettingCategoryModel
                             {
-                                catname = p.CatName,
-                                code = p.Code,
-                                aord = p.AOrd,
-                                acode = p.ACode,
-                                bord = p.BOrd,
-                                bcode = p.BCode,
-                                cord = p.COrd,
-                                ccode = p.CCode,
-                                banneridx = c != null ? c.Idx : 0,
-                                bannercnt = c != null ? c.BannerCnt : 0,
-                                bannersizex = c != null ? (c.BannerSizeX ?? 0) : 0,
-                                bannersizey = c != null ? (c.BannerSizeY ?? 0) : 0,
-                                bannerprice = c != null ? c.BannerPrice : 0,
-                                bannermode = c != null ? c.BannerMode : null,
-                                bannermonths = c != null ? (c.BannerMonths ?? 0) : 0,
-                                memo = c != null ? c.Memo : null
+                                catname = g.Key.CatName,
+                                code = g.Key.Code,
+                                aord = g.Key.AOrd,
+                                acode = g.Key.ACode,
+                                bord = g.Key.BOrd,
+                                bcode = g.Key.BCode,
+                                cord = g.Key.COrd,
+                                ccode = g.Key.CCode,
+                                banneridx = g.Key.BannerIdx,
+                                bannercnt = g.Key.BannerCnt,
+                                bannersizex = g.Key.BannerSizeX,
+                                bannersizey = g.Key.BannerSizeY,
+                                bannerprice = g.Key.BannerPrice,
+                                bannermode = g.Key.BannerMode,
+                                bannermonths = g.Key.BannerMonths,
+                                memo = g.Key.Memo,
+
+                                bwaiting = g.Count(x => x != null && x.BannerWaiting == "Y"),
+                                breservation = g.Count(x => x != null && x.isUse == "Y" && x.sDate > today),
+                                bdeadline = g.Count(x => x != null && x.isUse == "Y" && x.sDate <= today && x.eDate >= today && x.eDate <= deadline),
+                                bing = g.Count(x => x != null && x.isUse == "Y" && x.sDate <= today && x.eDate >= today),
+                                bfree = g.Count(x => x != null && x.BannerPrice == 0 && x.mIdx != 19 && x.isUse == "Y" && x.sDate <= today && x.eDate >= today),
+                                bcompanyfree = g.Count(x => x != null && x.BannerPrice == 0 && x.mIdx == 19 && x.isUse == "Y" && x.sDate <= today && x.eDate >= today)
                             };
 
                 return query;
@@ -298,13 +330,39 @@ namespace Freemold.Modules.Repositories
         }
 
 
-        public IQueryable<BannerResponseModel> GetTypeBannerList(int bidx)
+        public IQueryable<BannerManagementCatModel> GetBannerManagementCatList()
+        {
+            try
+            {
+                var query = from p in _appdbcontext.VW_NCATEGORY_LIST
+                            join c in _appdbcontext.TB_BANNER_TYPE_CAT on p.Code equals c.Code 
+                            where p.Depth == 2
+                            select new BannerManagementCatModel
+                            {
+                                bcode = p.Code,
+                                catname = p.CatName,
+                                bannercnt = c.BannerCnt,
+                                bannerprice = c.BannerPrice,
+                                bannersizex = c.BannerSizeX ?? 0,
+                                bannersizey = c.BannerSizeY ?? 0,
+                            };
+
+                return query;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+
+        public IQueryable<BannerResponseModel> GetTypeBannerList(int bidx , string bcode)
         {
             try
             {
                 var query = from p in _appdbcontext.TB_BANNER
                             join c in _appdbcontext.member1 on p.mIdx equals c.UID
-                            where p.Deleted == "N" && p.bType == "N" && p.bIdx == bidx
+                            where p.Deleted == "N" && ((p.bType == "N" && p.bIdx == bidx) ||  (p.bType == "C" && p.bCode == bcode))
                             select new BannerResponseModel
                             {
                                 company_name = c.COMPANY_NAME,
@@ -312,6 +370,7 @@ namespace Freemold.Modules.Repositories
                                 idx = p.Idx,
                                 midx = p.mIdx,
                                 bidx = p.bIdx,
+                                bcode = p.bCode,
                                 bannerimage = p.BannerImage,
                                 bannerlink = p.BannerLink,
                                 bannersubject = p.BannerSubject,
@@ -638,8 +697,8 @@ namespace Freemold.Modules.Repositories
                     new
                     {
                         Idx = item.idx,
-                        BRegID = item.bregid,
-                        BRegIP = item.bregip
+                        BRegID = item.regid,
+                        BRegIP = item.regip
                     },
                     transaction: transaction.GetDbTransaction()
                 );
@@ -648,7 +707,6 @@ namespace Freemold.Modules.Repositories
                 var p = await _appdbcontext.TB_BANNER.FirstAsync(x => x.Idx == item.idx);
 
                 p.mIdx = item.midx;
-                p.bType = item.btype;
                 p.BannerLink = item.bannerlink ?? "";
                 p.BannerSubject = item.bannersubject ?? "";
                 p.BannerImage = item.savebannerimage;
@@ -657,18 +715,17 @@ namespace Freemold.Modules.Repositories
                 p.Ord = item.ord;
                 p.Deleted = item.deleted;
                 p.isUse = item.isuse;
-                p.bIdx = item.bidx;
                 p.BannerPrice = item.bannerprice;
                 p.BannerWaiting = item.bannerwaiting;
-                p.RegID = item.regid;
-                p.RegIP = item.regip;
+                //p.RegID = item.regid;
+                //p.RegIP = item.regip;
 
 
                 var rows = await _appdbcontext.SaveChangesAsync(ct);
 
                 await transaction.CommitAsync();
 
-                return rows > 0 ? "success" : "fail";
+                return rows > 0 ? "success" : "nodata";
             }
             catch (Exception ex)
             {
@@ -689,6 +746,30 @@ namespace Freemold.Modules.Repositories
             );
 
             return result;
+        }
+
+        public async Task<List<BannerClickRankModel>> GetBannerClickRank(DateTime sDate, DateTime eDate, int top)
+        {
+
+            var startDate = DateOnly.FromDateTime(sDate);   //DateTime → DateOnly
+            var endDate = DateOnly.FromDateTime(eDate);
+
+
+            var query =
+                from x in _appdbcontext.TB_BANNER_CLICK
+                where x.InDate >= startDate && x.InDate <= endDate                 
+                group x by x.BannerIdx into g
+                orderby g.Count() descending
+                select new BannerClickRankModel
+                {
+                    bannerIdx = g.Key,
+                    btype = g.Max(x => x.BannerLocationType) ?? "",
+                    bannername = g.Max(x => x.BannerName2) ?? "",
+                    companyname = g.Max(x => x.CompanyName) ?? "",
+                    clickcnt = g.Count(),                                         // COUNT(*)
+                };
+
+            return await query.Take(top).ToListAsync();                           // TOP 5
         }
     }
 

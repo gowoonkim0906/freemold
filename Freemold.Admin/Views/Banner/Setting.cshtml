@@ -102,7 +102,7 @@
 
                                         <td class="text-center">@item.bannercnt</td>
 
-                                        <td class="text-center" id="bprice_@(item.banneridx)">@item.bannerprice</td>
+                                        <td class="text-center" id="bprice_@(item.banneridx)">@item.bannerprice.ToString("N0")</td>
 
                                         <td class="text-center" id="bmonths_@(item.banneridx)">@item.bannermonths 개월</td>
 
@@ -160,7 +160,7 @@
 
                                             <td class="text-center">@item.bannercnt</td>
 
-                                            <td class="text-center" id="cprice_@(item.bcode)">@item.bannerprice</td>
+                                            <td class="text-center" id="cprice_@(item.bcode)">@item.bannerprice.ToString("N0")</td>
 
                                             <td class="text-center" id="cmonths_@(item.bcode)">@item.bannermonths 개월</td>
 

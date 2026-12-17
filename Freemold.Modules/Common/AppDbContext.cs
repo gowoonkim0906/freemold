@@ -31,7 +31,7 @@ namespace Freemold.Modules.Common
 
         public virtual DbSet<BAK_member4> BAK_member4 { get; set; }
 
-        public virtual DbSet<BakMemberLogin> BakMemberLogins { get; set; }
+        public virtual DbSet<BAK_member_login> BAK_member_login { get; set; }
 
         public virtual DbSet<BakNaverimgUpload> BakNaverimgUploads { get; set; }
 
@@ -53,13 +53,13 @@ namespace Freemold.Modules.Common
 
         public virtual DbSet<member4> member4 { get; set; }
 
-        public virtual DbSet<MemberLogin> MemberLogins { get; set; }
+        public virtual DbSet<member_login> member_login { get; set; }
 
         public virtual DbSet<product_list> product_list { get; set; }
 
         public virtual DbSet<Qna> Qnas { get; set; }
 
-        public virtual DbSet<TbAdminLog> TbAdminLogs { get; set; }
+        public virtual DbSet<TB_ADMIN_LOG> TB_ADMIN_LOG { get; set; }
 
         public virtual DbSet<TB_BANNER> TB_BANNER { get; set; }
 
@@ -107,7 +107,7 @@ namespace Freemold.Modules.Common
 
         public virtual DbSet<TbFavoriteUser> TbFavoriteUsers { get; set; }
 
-        public virtual DbSet<TbFindidpwLog> TbFindidpwLogs { get; set; }
+        public virtual DbSet<TB_FINDIDPW_LOG> TB_FINDIDPW_LOG { get; set; }
 
         public virtual DbSet<TbHelp> TbHelps { get; set; }
 

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace Freemold.Modules;
 
-public partial class TbAdminLog
+public partial class TB_ADMIN_LOG
 {
     public int Idx { get; set; }
 
-    public string MemberId { get; set; } = null!;
+    public string MemberID { get; set; } = null!;
 
     public string Domain { get; set; } = null!;
 
@@ -17,7 +17,7 @@ public partial class TbAdminLog
 
     public string LoginStatus { get; set; } = null!;
 
-    public string RegIp { get; set; } = null!;
+    public string RegIP { get; set; } = null!;
 
     public DateTime RegDate { get; set; }
 }

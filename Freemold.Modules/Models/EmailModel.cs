@@ -62,6 +62,6 @@ namespace Freemold.Modules.Models
         public string Subject { get; set; } = "";
         public string Content { get; set; } = "";
         public string HtmlContent { get; set; } = "";
-        public TbFindidpwLog? FindLog { get; set; }
+        public TB_FINDIDPW_LOG? FindLog { get; set; }
     }
 }

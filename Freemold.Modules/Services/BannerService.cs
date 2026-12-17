@@ -140,12 +140,12 @@ namespace Freemold.Modules.Services
         }
 
 
-        public async Task<PagedResult<BannerResponseModel>> TypeBannerList(int bidx, int page, int pagesize , string searchtype)
+        public async Task<PagedResult<BannerResponseModel>> TypeBannerList(int bidx, string bcode, int page, int pagesize , string searchtype)
         {
             var today = DateTime.Today;
             var deadline = today.AddDays(30);
 
-            var query = _bannerRepository.GetTypeBannerList(bidx).AsNoTracking();
+            var query = _bannerRepository.GetTypeBannerList(bidx, bcode).AsNoTracking();
 
             if (searchtype == "w") query = query.Where(x => x.bannerwaiting == "Y");  //대기
             if (searchtype == "d") query = query.Where(x => x.isuse == "Y" && x.edate >= today && x.edate <= deadline && x.sdate <= today);  //마감임박
@@ -200,6 +200,18 @@ namespace Freemold.Modules.Services
 
 
             return item ?? new BannerManagementModel();
+
+
+
+        }
+
+        public async Task<BannerManagementCatModel> TypeBannerCatView(string bcode)
+        {
+
+            var item = await _bannerRepository.GetBannerManagementCatList().Where(x => x.bcode == bcode).SingleOrDefaultAsync();
+
+
+            return item ?? new BannerManagementCatModel();
 
 
 
@@ -343,7 +355,7 @@ namespace Freemold.Modules.Services
 
             string savefilename = "";
             string[] strImage = new[] { "jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "gif" };
-
+            string saveresult = "";
 
             try
             {
@@ -351,7 +363,13 @@ namespace Freemold.Modules.Services
                 {
 
                     totalbanner = await _bannerRepository.GetBannerList().AsNoTracking()
-                    .Where(x => x.bIdx == item.bidx && x.Idx != item.idx && x.isUse == "Y" && x.Deleted == "N" && x.sDate <= item.edate && x.eDate >= item.sdate).CountAsync();
+                    .Where(x => x.Idx != item.idx && 
+                                ((x.bType == "N" && x.bIdx == item.bidx) || (x.bType =="C" && x.bCode == item.bcode) ) &&  
+                                x.isUse == "Y" && 
+                                x.Deleted == "N" && 
+                                x.sDate <= item.edate && 
+                                x.eDate >= item.sdate)
+                    .CountAsync();
 
 
                     if (item.bcnt <= totalbanner)
@@ -406,19 +424,18 @@ namespace Freemold.Modules.Services
                     }
 
 
-                    if (await _bannerRepository.BannerUpdate(item) != "success") //배너 수정
+                    saveresult = await _bannerRepository.BannerUpdate(item);
+
+                    if (saveresult != "success") //배너 수정
                     {
                         if (item.bannerimage != null)
                         {
                            _fileService.DeleteFile(candidate); //배너 등록 실패시 파일 삭제
                         }
 
-                        return "fail";
                     }
-                    else
-                    {
-                        return "success";
-                    }
+
+                    return saveresult;
                 }
                 else
                 {
@@ -433,10 +450,10 @@ namespace Freemold.Modules.Services
 
         }
 
-        public async Task<BannerResponseModel> GetBanner(int banneridx, int idx)
+        public async Task<BannerResponseModel> GetBanner(int banneridx, string bcode , int idx)
         {
 
-            var item = await _bannerRepository.GetTypeBannerList(banneridx).AsNoTracking()
+            var item = await _bannerRepository.GetTypeBannerList(banneridx, bcode).AsNoTracking()
                         .Where(x => x.idx == idx)
                         .SingleOrDefaultAsync();
 
@@ -503,6 +520,16 @@ namespace Freemold.Modules.Services
             var items = await _bannerRepository.GetBannerCategoryTotal();
 
             return items;
+        }
+
+
+        public async Task<List<BannerClickRankModel>> GetBannerClickRank(DateTime sDate, DateTime eDate, int top = 5)
+        {
+
+
+            var list = await _bannerRepository.GetBannerClickRank(sDate, eDate , top);
+
+            return list;
         }
     }
 }

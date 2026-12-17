@@ -79,9 +79,9 @@ namespace Freemold.Modules.Repositories
 
             var q =
                 from m in _appdbcontext.member4.AsNoTracking()
-                join t in _appdbcontext.MemberLogins.AsNoTracking()
-                    on m.UID equals t.MemberUid
-                where m.EMAIL == email && m.APPROVAL == "Y" && t.MemberApproval != "N"
+                join t in _appdbcontext.member_login.AsNoTracking()
+                    on m.UID equals t.MEMBER_UID
+                where m.EMAIL == email && m.APPROVAL == "Y" && t.MEMBER_APPROVAL != "N"
                 select m;
 
             return q.AnyAsync();
@@ -91,9 +91,9 @@ namespace Freemold.Modules.Repositories
         {
             var q =
                 from m in _appdbcontext.member4.AsNoTracking()
-                join t in _appdbcontext.MemberLogins.AsNoTracking()
-                    on m.UID equals t.MemberUid
-                where m.MOBILE == mobile && m.APPROVAL == "Y" && t.MemberApproval != "N"
+                join t in _appdbcontext.member_login.AsNoTracking()
+                    on m.UID equals t.MEMBER_UID
+                where m.MOBILE == mobile && m.APPROVAL == "Y" && t.MEMBER_APPROVAL != "N"
                 select m;
 
             return q.AnyAsync();
@@ -104,16 +104,36 @@ namespace Freemold.Modules.Repositories
         {
             var query =
                 from m in _appdbcontext.member4.AsNoTracking()
-                join t in _appdbcontext.MemberLogins.AsNoTracking()
-                    on m.UID equals t.MemberUid
-                where  m.APPROVAL == "Y" && t.MemberApproval != "N"
+                join t in _appdbcontext.member_login.AsNoTracking()
+                    on m.UID equals t.MEMBER_UID
+                where  m.APPROVAL == "Y" && t.MEMBER_APPROVAL != "N"
                 select new MemberInfo {
                     memberuid = m.UID,
-                    memberid = t.MemberId,
+                    memberid = t.MEMBER_ID,
                     membername = m.MEMBER_NAME,
                     memberemail = m.EMAIL,
                     membermobile = m.MOBILE,
-                    membergubun = t.MemberGubun
+                    membergubun = t.MEMBER_GUBUN
+                };
+
+            return query;
+        }
+
+        public IQueryable<MemberInfo> MemberAdminLogin(string id)
+        {
+            var query =
+                from m in _appdbcontext.member4.AsNoTracking()
+                join t in _appdbcontext.member_login.AsNoTracking()
+                    on m.UID equals t.MEMBER_UID
+                where m.APPROVAL == "Y" && t.MEMBER_APPROVAL != "N" && t.ADMIN_YN == "Y"
+                && t.MEMBER_ID == id 
+                select new MemberInfo
+                {
+                    memberuid = m.UID,
+                    memberid = t.MEMBER_ID,
+                    memberpwd = t.TmpData ?? "",
+                    membername = m.MEMBER_NAME,
+                    membergubun = t.MEMBER_GUBUN
                 };
 
             return query;
@@ -141,22 +161,22 @@ namespace Freemold.Modules.Repositories
             }
         }
 
-        public async Task<string> FindidqwLogInsert(TbFindidpwLog input, CancellationToken ct = default)
+        public async Task<string> FindidqwLogInsert(TB_FINDIDPW_LOG input, CancellationToken ct = default)
         {
             try
             {
-                var entity = new TbFindidpwLog
+                var entity = new TB_FINDIDPW_LOG
                 {
                     ConIdx = input.ConIdx,
                     FindType = input.FindType,
-                    MName = input.MName,
-                    MId = input.MId,
+                    mName = input.mName,
+                    mID = input.mID,
                     AddInfo = input.AddInfo,
-                    RegIp = input.RegIp,
+                    RegIP = input.RegIP,
                     RegDate = DateTime.Now
                 };
 
-                await _appdbcontext.TbFindidpwLogs.AddAsync(entity, ct);
+                await _appdbcontext.TB_FINDIDPW_LOG.AddAsync(entity, ct);
                 var rows = await _appdbcontext.SaveChangesAsync(ct);
 
                 return rows > 0 ? "success" : "fail";
@@ -178,10 +198,10 @@ namespace Freemold.Modules.Repositories
 
             try
             {
-                var p = await _appdbcontext.MemberLogins.FirstAsync(x => x.MemberGubun == "4" && x.MemberUid == memberuid);
+                var p = await _appdbcontext.member_login.FirstAsync(x => x.MEMBER_GUBUN == "4" && x.MEMBER_UID == memberuid);
 
                 //패스워드 수정
-                p.MemberPw = pwd;
+                p.MEMBER_PW = pwd;
                 p.TmpData = pwd;
                 p.ChkPassword = "Y";
                 p.ChkPasswordDate = DateTime.Now;
@@ -223,7 +243,33 @@ namespace Freemold.Modules.Repositories
             }
         }
 
+        public async Task<string> AdminLogInsert(AdminLoginRequestModel item, CancellationToken ct = default)
+        {
+            try
+            {
 
+                var entity = new TB_ADMIN_LOG
+                {
+                    MemberID = item.memberid,
+                    Domain = item.domain,
+                    UserAgent = item.useragent,
+                    Referer = item.referer,
+                    LoginStatus = item.loginstatus,
+                    RegIP = item.regip
+                };
+
+                await _appdbcontext.TB_ADMIN_LOG.AddAsync(entity, ct);
+                var rows = await _appdbcontext.SaveChangesAsync(ct);
+
+                return rows > 0 ? "success" : "fail";
+            }
+            catch (Exception ex)
+            {
+                _appdbcontext.ChangeTracker.Clear();
+                return "fail";
+            }
+
+        }
 
     }
 }

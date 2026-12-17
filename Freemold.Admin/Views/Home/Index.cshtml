@@ -8,7 +8,7 @@
 
 	<div class="text-center mb-4">
 		<a href="." aria-label="Tabler" class="navbar-brand navbar-brand-autodark">
-			<img src="https://www.freemold.net/Data/BannerImg/2023-12/45282_7236458333.png">
+			<img src="/images/logo/freemold.png">
 		</a>
 	</div>
 	
@@ -18,10 +18,9 @@
 		<div class="card-body">
 			<h2 class="h2 text-center mb-4">프리몰드 관리자</h2>
 
-			<form action="./" method="get" autocomplete="off" novalidate="">
 				<div class="mb-3">
 					<label class="form-label">ID</label>
-					<input type="email" class="form-control" placeholder="아이디" autocomplete="off">
+					<input type="text" id="loginid" name="loginid" class="form-control" placeholder="아이디" autocomplete="off" value="freemold">
 				</div>
 				<div class="mb-2">
 					<label class="form-label">
@@ -29,7 +28,7 @@
 					</label>
 					<div class="input-group input-group-flat">
 
-						<input type="password" class="form-control" placeholder="패스워드" autocomplete="off">
+						<input type="password" id="loginpwd" name="loginpwd" class="form-control" placeholder="패스워드" autocomplete="off">
 
 						<span class="input-group-text">
 
@@ -45,16 +44,66 @@
 				</div>
 
 				<div class="form-footer">
-					<button type="button" class="btn btn-primary w-100" onclick="location.href='/Banner';">
-						Sign in
+					<button class="btn btn-primary w-100" onclick="loginchk();">
+						Login
 					</button>
 				</div>
-			</form>
 		</div>
 
 		
 	</div>
 
-
-
 </div>
+@Html.AntiForgeryToken()
+<script>
+
+	function loginchk(){
+	
+		const loginid = $("#loginid");
+		const loginpwd = $("#loginpwd");
+
+
+		if(!hasValue(loginid.val())){
+			alert('아이디를 입력해주세요');
+			loginid.focus();
+			return false;
+		}
+
+		if(!hasValue(loginpwd.val())){
+			alert('아이디를 입력해주세요');
+			loginpwd.focus();
+			return false;
+		}
+
+
+		$.ajax({
+				url:'/Home/AjaxLoginCheck',
+				type:'POST',
+				data:{
+					id:loginid.val().trim(),
+					password:loginpwd.val(),
+					__RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+				},
+				success:function(data){
+					if(data.item1 == "1")
+					{
+						location.href = "/Banner";
+
+					}else if(data.item1 == "2"){
+					
+						alert('패스워드를 잘못 입력하셨습니다.');
+
+					}else
+					{
+						alert('등록된 아이디가 없습니다.');
+					}
+				},
+				error:function(){
+					alert("서버와 통신 중 오류가 발생했습니다.");
+				}
+			});
+
+
+	}
+
+</script>

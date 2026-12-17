@@ -1,4 +1,5 @@
-﻿using Freemold.Modules;
+﻿using Freemold.Admin.Filters;
+using Freemold.Modules;
 using Freemold.Modules.Models;
 using Freemold.Modules.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,8 @@ using System.Threading.Tasks;
 
 namespace Freemold.Admin.Controllers
 {
-    public class BannerController : Controller
+    [AdminAuth]
+    public class BannerController : BaseController
     {
         private readonly ILogger<HomeController> _logger;
         private readonly string _rootPath;
@@ -28,14 +30,22 @@ namespace Freemold.Admin.Controllers
             BannerTotalCountModel item = new BannerTotalCountModel();
             List<BannerTypeCountModel> btypelist = new List<BannerTypeCountModel>();
             BannerCategoryCountModel bcategorylist = new BannerCategoryCountModel();
+            List<BannerClickRankModel> bclicklist = new List<BannerClickRankModel>();
+
+
+            DateTime sDate = DateTime.Now.AddDays(-30);
+            DateTime eDate = DateTime.Now;
+
 
             item = await _bannerService.GetBannerTotalCount();
             btypelist = await _bannerService.GetBannerTypeTotal();
             bcategorylist = await _bannerService.GetBannerCategoryTotal();
+            bclicklist = await _bannerService.GetBannerClickRank(sDate, eDate , 5);
 
             ViewBag.bannertotalcount = item;
             ViewBag.bannertypelist = btypelist;
             ViewBag.bcategorylist = bcategorylist;
+            ViewBag.bclicklist = bclicklist;
 
             return View();
         }
@@ -58,13 +68,13 @@ namespace Freemold.Admin.Controllers
             return View();
         }
 
-        public IActionResult Management_Test()
-        {
-            return View();
-        }
+  
 
-        public IActionResult Search()
+        [AutoValidateAntiforgeryToken]
+        public IActionResult Search(string searchtype = "")
         {
+            ViewBag.searchtype = searchtype;
+
             return View();
         }
 
@@ -84,19 +94,32 @@ namespace Freemold.Admin.Controllers
         }
 
 
-        public async Task<ActionResult> AjaxSetBannerModal(int banneridx , int idx = 0 )
+        public async Task<ActionResult> AjaxSetBannerModal(int banneridx , string bcode = "", int idx = 0 )
         {
-            BannerManagementModel item = new BannerManagementModel();
+            BannerManagementModel bannertype = new BannerManagementModel();
 
-            item = await _bannerService.TypeBannerView(banneridx);
+            if(banneridx > 0) {
+                bannertype = await _bannerService.TypeBannerView(banneridx);
+            }
+
+
+            BannerManagementCatModel bannertypecat = new BannerManagementCatModel();
+
+            if (bcode != "")
+            {
+                bannertypecat = await _bannerService.TypeBannerCatView(bcode);
+            }
+
+
 
 
             BannerResponseModel bannerinfo = new BannerResponseModel();
 
-            bannerinfo = await _bannerService.GetBanner(banneridx, idx);
+            bannerinfo = await _bannerService.GetBanner(banneridx, bcode, idx);
             
             
-            ViewBag.bannertype = item;
+            ViewBag.bannertype = bannertype;
+            ViewBag.bannertypecat = bannertypecat;
             ViewBag.bannerinfo = bannerinfo;
             ViewBag.rootpath = _rootPath;
 
@@ -155,14 +178,14 @@ namespace Freemold.Admin.Controllers
 
 
         [HttpPost]
-        public async Task<JsonResult> AjaxGetTypeBanner(int bidx,  int page = 1, int pagesize = 10, string searchtype = "")
+        public async Task<JsonResult> AjaxGetTypeBanner(int bidx, string bcode, int page = 1, int pagesize = 10, string searchtype = "")
         {
             try
             {
                 page = Math.Max(1, page);
                 pagesize = Math.Clamp(pagesize, 1, 100);
 
-                var result = await _bannerService.TypeBannerList(bidx, page, pagesize, searchtype);
+                var result = await _bannerService.TypeBannerList(bidx, bcode, page, pagesize, searchtype);
 
 
                 return Json(new { items = result.items, totalCount = result.totalcount });
@@ -236,7 +259,6 @@ namespace Freemold.Admin.Controllers
             }
         }
 
-
         [HttpPost]
         public async Task<JsonResult> AjaxSetBanner([FromForm] BannerSetRequestModel item)
         {
@@ -269,7 +291,15 @@ namespace Freemold.Admin.Controllers
         {
             try
             {
-                
+
+                if (item == null || HttpContext.RequestAborted.IsCancellationRequested)
+                    return Json(new { items = Array.Empty<object>(), totalCount = 0 });
+
+                item.searchtype ??= "";
+                item.companyname ??= "";
+                item.searchfree ??= "";
+
+
                 var result = await _bannerService.SearchBannerList(item);
 
 

@@ -7,6 +7,7 @@
 	var bannertotal = ViewBag.bannertotalcount as BannerTotalCountModel;
 	var bannertypelist = ViewBag.bannertypelist as List<BannerTypeCountModel> ?? new List<BannerTypeCountModel>();
 	var bcategorylist = ViewBag.bcategorylist as BannerCategoryCountModel;
+	var bclicklist = ViewBag.bclicklist as List<BannerClickRankModel> ?? new List<BannerClickRankModel>();
 
 
 	int totalbanner = 0;
@@ -94,9 +95,9 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="d-flex align-items-center">
-							<div class="page-title h2"><span class="status-dot bg-green me-2 status-dot-lg"></span> 운영중</div>
-							<div class="ms-auto lh-1">
-								<span class="badge bg-red text-red-fg fs-5 px-2 py-2">마감중 @(deadlinebanner)</span>
+							<div class="page-title h2" onclick="bannersearch('i')" style="cursor:pointer;"><span class="status-dot bg-green me-2 status-dot-lg"></span> 운영중</div>
+							<div class="ms-auto lh-1" onclick="bannersearch('d')" style="cursor:pointer;">
+								<span class="badge bg-red text-red-fg fs-5 px-2 py-2">마감임박 @(deadlinebanner)</span>
 							</div>
 						</div>
 						<div class="border-top mt-2">
@@ -140,7 +141,7 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="d-flex align-items-center">
-							<div class="page-title h2"><span class="status-dot bg-blue me-2 status-dot-lg"></span> 예약</div>
+							<div class="page-title h2" onclick="bannersearch('r')" style="cursor:pointer;"><span class="status-dot bg-blue me-2 status-dot-lg"></span> 예약</div>
 						</div>
 						<div class="border-top mt-2">
 							<div>
@@ -179,7 +180,7 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="d-flex align-items-center">
-							<div class="page-title h2"><span class="status-dot bg-yellow me-2 status-dot-lg"></span> 대기</div>
+							<div class="page-title h2" onclick="bannersearch('w')" style="cursor:pointer;"><span class="status-dot bg-yellow me-2 status-dot-lg"></span> 대기</div>
 						</div>
 						<div class="border-top mt-2">
 							<div>
@@ -493,14 +494,14 @@
 						<h3 class="card-title mb-0">
 							실시간 인기 배너
 						</h3>
-
+						<!--
 						<div class="ms-auto">
 							<a href="/Banner"
 							   class="btn btn-primary btn-sm">
 								더보기
 							</a>
 						</div>
-
+						-->
 					</div>
 
 
@@ -532,99 +533,44 @@
 
 							<tbody>
 
-								<tr>
-									<td class="text-center">
-										1
-									</td>
+								@{
+									if (bclicklist.Any())
+									{
+										int clicknum = 1;
+										foreach (var item in bclicklist)
+										{
 
-									<td class="text-center fw-medium">
-										디자인플래닛
-									</td>
+											<tr>
+												<td class="text-center">
+													@(clicknum)
+												</td>
 
-									<td class="text-center">
-										메인_팝업
-									</td>
+												<td class="text-center fw-medium">
+													@(item.companyname)
+												</td>
 
-									<td class="text-center fw-bold">
-										100
-									</td>
-								</tr>
+												<td class="text-center">
+													@(item.bannername)
+												</td>
 
+												<td class="text-center fw-bold">
+													@(item.clickcnt)
+												</td>
+											</tr>
 
-								<tr>
-									<td class="text-center">
-										2
-									</td>
-
-									<td class="text-center fw-medium">
-										펌텍코리아
-									</td>
-
-									<td class="text-center">
-										메인_최상단_중앙
-									</td>
-
-									<td class="text-center fw-bold">
-										80
-									</td>
-								</tr>
-
-
-								<tr>
-									<td class="text-center">
-										3
-									</td>
-
-									<td class="text-center fw-medium">
-										엘코스
-									</td>
-
-									<td class="text-center">
-										로그인
-									</td>
-
-									<td class="text-center fw-bold">
-										75
-									</td>
-								</tr>
-
-
-								<tr>
-									<td class="text-center">
-										4
-									</td>
-
-									<td class="text-center fw-medium">
-										엘케이코리아
-									</td>
-
-									<td class="text-center">
-										검색창
-									</td>
-
-									<td class="text-center fw-bold">
-										63
-									</td>
-								</tr>
-
-
-								<tr>
-									<td class="text-center">
-										5
-									</td>
-
-									<td class="text-center fw-medium">
-										티코스
-									</td>
-
-									<td class="text-center">
-										메인_팝업
-									</td>
-
-									<td class="text-center fw-bold">
-										25
-									</td>
-								</tr>
+											clicknum++;
+										}
+									}
+									else
+									{
+										<tr>
+											<td class="text-center" colspan="4">
+                                                데이터가 없습니다.
+											</td>
+										</tr>
+									
+									}
+								}
 
 							</tbody>
 
@@ -668,6 +614,12 @@
 	</div>
 
 </div>
+
+<form id="bannersearchform" method="post" action="/Banner/Search">
+	@Html.AntiForgeryToken()
+	<input type="hidden" name="searchtype" id="bannersearchtype" />
+</form>
+
 
 <script>
 	document.addEventListener("DOMContentLoaded", function () {
@@ -821,4 +773,9 @@
 		$('body').append(f);
 		f.submit();
     }
+
+	function bannersearch(searchtype) {
+		document.getElementById("bannersearchtype").value = searchtype;
+		document.getElementById("bannersearchform").submit();
+	}
 </script>

@@ -69,6 +69,12 @@ namespace Freemold.Modules.Models
         public string? bannermode { get; set; }
         public int bannermonths { get; set; }
         public string? memo { get; set; }
+        public int bwaiting { get; set; }   //대기
+        public int breservation { get; set; } //예약
+        public int bdeadline { get; set; } //마감임박
+        public int bing { get; set; } //운영중
+        public int bfree { get; set; } //무료
+        public int bcompanyfree { get; set; } //자사무료
 
     }
 
@@ -86,6 +92,20 @@ namespace Freemold.Modules.Models
         public int bannerprice { get; set; }
         public int ord1 { get; set; }
         public int ord2 { get; set; }
+        public int bannersizex { get; set; }
+        public int bannersizey { get; set; }
+
+
+    }
+
+    public class BannerManagementCatModel
+    {
+
+
+        public string bcode { get; set; }
+        public string? catname { get; set; }
+        public int bannercnt { get; set; }
+        public int bannerprice { get; set; }
         public int bannersizex { get; set; }
         public int bannersizey { get; set; }
 
@@ -149,6 +169,7 @@ namespace Freemold.Modules.Models
         public int idx { get; set; }
         public int midx { get; set; }
         public int bidx { get; set; }
+        public string? bcode { get; set; }
         public string ? bannerimage { get; set; }
         public string? bannerlink { get; set; }
         public string? bannersubject { get; set; }
@@ -287,5 +308,14 @@ namespace Freemold.Modules.Models
         public int reservation { get; set; }  // 예약
         public int waiting { get; set; }      // 대기
         public int empty { get; set; }        // 공석
+    }
+
+    public class BannerClickRankModel
+    {
+        public int bannerIdx { get; set; }
+        public string? btype { get; set; }        // N: 일반, C: 카테고리
+        public string? bannername { get; set; }
+        public string? companyname { get; set; }
+        public int clickcnt { get; set; }        // 전체 클릭
     }
 }

@@ -5,6 +5,7 @@ class BannerDataList extends LitElement {
 
     static properties = {
         bannerIdx: { state: true },
+        bcode: { state: true },
         items: { state: true },
         loading: { state: true },
         error: { state: true },
@@ -16,12 +17,13 @@ class BannerDataList extends LitElement {
     constructor() {
         super();
         this.bannerIdx = null;
+        this.bcode = null;
         this.items = [];
         this.loading = false;
         this.error = "";
         this.requestController = null;
         this.page = 1;          // 현재 페이지
-        this.pagesize = 10;     // 한 페이지당 10개
+        this.pagesize = 20;     // 한 페이지당 10개
         this.totalCount = 0;    // 전체 데이터 건수
     }
 
@@ -31,9 +33,10 @@ class BannerDataList extends LitElement {
     }
 
     // 왼쪽 메뉴에서 호출할 함수
-    async selectBanner(bannerIdx, page, pagesize, searchtype) {
+    async selectBanner(bannerIdx, bcode, page, pagesize, searchtype) {
 
         this.bannerIdx = bannerIdx;
+        this.bcode = bcode;
         this.page = page;
         this.items = [];
         this.error = "";
@@ -50,6 +53,7 @@ class BannerDataList extends LitElement {
         try {
             const params = new URLSearchParams({
                 bidx: bannerIdx,
+                bcode: bcode,
                 page: page,
                 pagesize: pagesize,
                 searchtype: searchtype
@@ -175,16 +179,16 @@ class BannerDataList extends LitElement {
                 <td class="text-center">${item.company_name ?? ""}</td>
                 <td class="text-center">
                     ${item.imageUrl ? html`
-                        <img src=/Data/BannerImg/${item.imageUrl}
+                        <img src=/Data/BannerImg/${item.imageUrl}12
                              width="60"
                              alt="배너 이미지">
                     ` : ""}
                 </td>
                 <td class="text-center">${item.isuse ?? ""}</td>
                 <td>${item.bannersubject ?? ""}</td>
-                <td class="text-end">${item.bannerprice ?? ""}</td>
+                <td class="text-end">${item.bannerprice != null ? Number(item.bannerprice).toLocaleString("ko-KR") : ""}</td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-primary" @click=${() => window.bannersetmodal(item.idx)}>
+                    <button type="button" class="btn btn-sm btn-primary" @click=${() => window.bannersetmodal(item.idx, item.bcode)}>
                         수정
                     </button>
                     <button type="button" class="btn btn-sm btn-danger" @click=${() => this.deleteBanner(item.idx)}>
@@ -325,8 +329,8 @@ class BannerDataList extends LitElement {
                     body: new URLSearchParams({
                         idx: idx,
                         deleteyn: "Y",
-                        memberId: "freemold",
-                        regIp : "127.0.0.1"
+                        memberId: window.adminId,
+                        regIp: window.clientIp
 
                     })
                 }
@@ -337,9 +341,6 @@ class BannerDataList extends LitElement {
             }
 
             const data = await response.json();
-
-
-            console.log(data);
 
             // 삭제 성공 시 새로고침
             if (data.items === "success") {

@@ -1,6 +1,11 @@
 ﻿@{
     ViewData["Title"] = "배너관리";
     Layout = "_AdminLayout";
+
+
+    string searchType = ViewBag.SearchType as string ?? "";
+
+    string test = "";
 }
 
 
@@ -38,7 +43,7 @@
                                     <img src="~/images/icon/search.svg" width="20" height="20" />
                                 </span>
 
-                                <input id="companyname" name="companyname" type="text" class="form-control" autocomplete="off">
+                                <input id="companyname" name="companyname" type="text" class="form-control" autocomplete="off" placeholder="업체명">
 
                             </div>
 
@@ -91,7 +96,7 @@
 
                     <div class="table-responsive">
 
-                        <banner-search-data-list></banner-search-data-list>
+                        <banner-search-data-list searchtype="@searchType"></banner-search-data-list>
 
                     </div>
 
@@ -100,15 +105,30 @@
 		</div>
 	</div>
 </div>
+<div class="modal modal-blur fade"
+     id="setbannermodal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="setbannermodal-title"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+
+        <div class="modal-content" id="setbannermodal-content">
+
+            <!-- Ajax 내용 -->
+
+        </div>
+
+    </div>
+
+</div>
 <script>
 
     const bannerList =  document.querySelector("banner-search-data-list");
-
-    function bannersearch(searchtype){
-
-        // Lit 컴포넌트에 선택한 배너 전달
-        const bannerList =  document.querySelector("banner-search-data-list");
-    }
+    
 
     function cleansearch(){
         
@@ -140,7 +160,6 @@
 
     function bannersearch(searchtype){
 
-
         bannerList.searchtype = searchtype;
         bannerList.page = 1;
         bannerList.getBannerList();
@@ -152,6 +171,35 @@
         bannerList.searchfree = e.value;
         bannerList.page = 1;
         bannerList.getBannerList();
+    }
+
+
+    function bannersetmodal(banneridx,bcode, idx) {
+
+        if(banneridx <= 0 && bcode == ""){
+
+            alert('배너선택후 이용해주세요.');
+            return;
+        }
+
+        $("#setbannermodal-content").html("");
+
+        const ajaxlink = 'AjaxSetBannerModal';
+
+
+        var param = {
+            banneridx : banneridx,
+            bcode : bcode,
+            idx : idx
+        };
+
+        $.post(ajaxlink, param, function (html) {
+            $('#setbannermodal-content').html(html);
+        });
+
+
+        $('#setbannermodal').modal('show');
+
     }
 
 </script>

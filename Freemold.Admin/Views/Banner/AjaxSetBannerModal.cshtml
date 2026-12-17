@@ -3,6 +3,7 @@
     Layout = null;
 
     var binfo = ViewBag.bannertype as BannerManagementModel ?? new BannerManagementModel();
+    var binfocat = ViewBag.bannertypecat as BannerManagementCatModel ?? new BannerManagementCatModel();
     var bannerinfo = ViewBag.bannerinfo as BannerResponseModel ?? new BannerResponseModel();
     var rootpath = ViewBag.rootpath ?? "";
 
@@ -11,6 +12,8 @@
     int idx = 0;
     int midx = 0;
     int bidx = 0;
+    string bcode = "";
+    string btype = "";
     string bannerimage = "";
     string bannerlink = "";
     string bannersubject = "";
@@ -21,6 +24,22 @@
     decimal? bannerprice = 0;
     string bannerwaiting = "";
 
+    int bannercnt = 0;
+
+
+    if (binfo.banneridx > 0)
+    {
+        bannerprice = binfo.bannerprice;
+        bannercnt = binfo.bannercnt;
+        btype = "N";
+    }
+    else
+    {
+        bannerprice = binfocat.bannerprice;
+        bannercnt = binfocat.bannercnt;
+        btype = "C";
+    }
+
     if (bannerinfo.idx > 0)
     {
         company_name = bannerinfo.company_name ?? "";
@@ -28,6 +47,7 @@
         idx = bannerinfo.idx;
         midx = bannerinfo.midx;
         bidx = bannerinfo.bidx;
+        bcode = bannerinfo.bcode ?? "";
         bannerimage = bannerinfo.bannerimage ?? "";
         bannerlink = bannerinfo.bannerlink ?? "";
         bannersubject = bannerinfo.bannersubject ?? "";
@@ -37,20 +57,21 @@
         ord = bannerinfo.ord;
         bannerprice = bannerinfo.bannerprice;
         bannerwaiting = bannerinfo.bannerwaiting ?? "";
+        
     }
-    else
-    {
 
-        bannerprice = binfo.bannerprice;
-    }
 }
 
 <!--배너타입-->
 <input type="hidden" id="bidx" name="bidx" value="@(binfo.banneridx)" />
+<input type="hidden" id="bcode" name="bcode" value="@(binfocat.bcode)" />
 <!--배너개수-->
-<input type="hidden" id="bcnt" name="bcnt" value="@(binfo.bannercnt)" />
+<input type="hidden" id="bcnt" name="bcnt" value="@(bannercnt)" />
 <!--배너번호(수정시만 적용)-->
-<input type="hidden" id="idx" name="idx" value="@(idx)" /> 
+<input type="hidden" id="idx" name="idx" value="@(idx)" />
+<!--배너타입(새로등록시만 적용)-->
+<input type="hidden" id="btype" name="btype" value="@(btype)" />
+
 
 <div class="modal-header py-1">
     <h5 class="modal-title" id="setbannermodal-title">배너 등록</h5>
@@ -127,7 +148,7 @@
             <div class="mb-1">
                 <label class="form-label">노출</label>
                 <label class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="isuse" id="isuse" @(isuse == "Y" ? "checked" : "")>
+                    <input class="form-check-input" type="checkbox" name="isuse" id="isuse" @(isuse == "N" ? "" : "checked")>
                     <span class="form-check-label">사용</span>
                 </label>
             </div>
@@ -302,6 +323,8 @@
         const bannerList =  document.querySelector("banner-data-list");
     
         const bidx = $("#bidx").val();
+        const bcode = $("#bcode").val();
+        const btype = $("#btype").val();
         const midx = $("#midx").val();
         const idx = $("#idx").val();
         const bannerimage = $("#bannerimage")[0].files;
@@ -313,11 +336,11 @@
         const edate = $("#edate").val();
 
         const bannerwaiting = $("#bannerwaiting").is(":checked");
-        const bcode = "";
         const deleted = "N";
 
         const bcnt = $("#bcnt").val();
 
+        
 
         if (!midx) {
             alert("업체명을 선택해주세요.");
@@ -377,9 +400,10 @@
 
         
         formData.append("bidx", bidx);
+        formData.append("bcode", bcode);
         formData.append("midx", midx);
         formData.append("idx", idx);
-        formData.append("btype", "N");
+        formData.append("btype", btype);
 
         formData.append("inputbannerimage", inputbannerimage);
         formData.append("bannerimage", bannerimage[0]);
@@ -394,12 +418,14 @@
         formData.append("sdate", bannerwaiting ? "" : sdate);
         formData.append("edate", bannerwaiting ? "" : edate);
 
-        formData.append("bcode", bcode ? "" : bcode);
+        
         formData.append("deleted", deleted);
 
-        formData.append("regid", "freemold");
-        formData.append("regip", "127.0.0.1");
+        formData.append("regid", window.adminId);
+        formData.append("regip", window.clientIp);
         formData.append("bcnt", bcnt);
+
+        console.log(bcode);
         
 
         $.ajax({
@@ -418,10 +444,17 @@
                     $('#setbannermodal-content').modal('hide');
 
 
-                    bannerList.selectBanner(bidx ,1 , 10, '');
+                    if(idx <= 0){
+                        bannerList.selectBanner(bidx, bcode ,1 , 20, '');
+                    }
+                    
                     bannerdatacnt(bidx);
 
-                }else if(data.items == 'over'){
+                }else if(data.items == 'nodata'){
+                    alert("변경하신 내용이 없습니다.");
+                    return false;
+                }
+                else if(data.items == 'over'){
                     alert("입력하신 일자에 배너 등록 개수를 초과하였습니다.");
                     return false;
                 }else {
